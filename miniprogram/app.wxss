@@ -1,0 +1,8 @@
+/* 全局样式 */
+page {
+  background-color: #0f0f1a;
+  color: #e0d8c8;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  height: 100%;
+  overflow: hidden;
+}

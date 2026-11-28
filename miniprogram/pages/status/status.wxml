@@ -1,0 +1,78 @@
+<!-- 好感度 / 角色情报页 -->
+<view class="status-container">
+  <view class="status-header">
+    <text class="status-chapter">{{storyTitle}}</text>
+    <text class="status-hint">第{{chapter}}章 · 共{{totalChapters}}章</text>
+  </view>
+
+  <!-- 女主卡片列表 — 横排 -->
+  <scroll-view class="heroine-cards" scroll-y enhanced show-scrollbar="{{false}}">
+    <view
+      class="heroine-card"
+      wx:for="{{heroines}}"
+      wx:key="id"
+      wx:for-index="idx"
+      style="border-color: {{colors[idx]}}33"
+    >
+      <!-- 立绘 -->
+      <view class="card-sprite-wrap">
+        <image class="card-sprite" src="{{sprites[idx]}}" mode="aspectFit" />
+      </view>
+
+      <!-- 信息区 -->
+      <view class="card-info">
+        <!-- 名字 + 年龄 -->
+        <view class="card-name-row">
+          <text class="card-name" style="color: {{colors[idx]}}">{{item.name}}</text>
+          <text class="card-age">{{item.age}}岁</text>
+        </view>
+
+        <!-- 好感度条 -->
+        <view class="card-aff-section">
+          <text class="card-aff-label">好感度</text>
+          <view class="card-aff-bar-wrap">
+            <view
+              class="card-aff-bar-fill"
+              style="width: {{item.affection}}%; background: {{colors[idx]}}"
+            ></view>
+          </view>
+          <text class="card-aff-num" style="color: {{colors[idx]}}">{{item.affection}}/100</text>
+        </view>
+
+        <!-- 关系阶段 -->
+        <view class="card-milestone" style="background: {{colors[idx]}}18">
+          <text class="milestone-icon">{{item.affection >= 70 ? '💕' : item.affection >= 40 ? '💛' : '🤍'}}</text>
+          <text class="milestone-text" style="color: {{colors[idx]}}">{{item.milestone}}</text>
+        </view>
+
+        <!-- 性格 & 外貌 -->
+        <view class="card-detail">
+          <text class="detail-label">性格</text>
+          <text class="detail-text">{{item.personality}}</text>
+        </view>
+        <view class="card-detail">
+          <text class="detail-label">外貌</text>
+          <text class="detail-text">{{item.appearance}}</text>
+        </view>
+
+        <!-- 隐藏设定（好感度 >= 70 揭示） -->
+        <view class="card-secret" wx:if="{{item.secret_revealed || item.affection >= 70}}">
+          <text class="secret-icon">🔮</text>
+          <text class="secret-label">隐藏设定</text>
+          <text class="secret-text">{{item.secret}}</text>
+        </view>
+        <view class="card-secret locked" wx:else>
+          <text class="secret-icon">🔒</text>
+          <text class="secret-text">好感度达到 70 后揭示隐藏设定</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="cards-bottom-spacer"></view>
+  </scroll-view>
+
+  <!-- 返回按钮 -->
+  <view class="back-bar">
+    <button class="back-btn" bindtap="onBack">返回游戏</button>
+  </view>
+</view>

@@ -1,0 +1,107 @@
+<!-- 视觉小说 — 立绘在对话框上方，说话人切换动画 -->
+
+<!-- 加载中 -->
+<view class="vn-loading-overlay" wx:if="{{loading}}">
+  <view class="vn-loading-spinner"></view>
+  <text class="vn-loading-text">正在加载故事...</text>
+</view>
+
+<!-- 连接失败 -->
+<view class="vn-error-overlay" wx:if="{{error}}">
+  <view class="vn-error-card">
+    <text class="vn-error-icon">🔌</text>
+    <text class="vn-error-title">连接服务器失败</text>
+    <text class="vn-error-desc">请确认：\n1. 电脑端已启动后端服务\n2. 手机和电脑在同一WiFi\n3. API地址为电脑的局域网IP</text>
+    <view class="vn-error-api">当前API：{{apiBase}}</view>
+    <button class="vn-retry-btn" bindtap="onRetryLoad">🔄 重新连接</button>
+    <button class="vn-back-menu-btn" bindtap="onNewGame">← 返回主菜单</button>
+  </view>
+</view>
+
+<view class="vn-container" bindtap="onScreenTap" wx:if="{{!loading && !error}}">
+  <image class="vn-bg" src="{{bgImage}}" mode="aspectFill" />
+  <view class="vn-bg-overlay"></view>
+
+  <!-- 顶部 -->
+  <view class="vn-top">
+    <text class="vn-chapter">第{{chapter}}章 · {{storyTitle}}</text>
+    <view class="vn-top-btns">
+      <view class="vn-icon-btn" bindtap="onOpenBacklog" catchtap="onOpenBacklog"><text class="icon-btn-icon">📜</text></view>
+      <view class="vn-icon-btn" bindtap="onOpenSaveMenu" catchtap="onOpenSaveMenu"><text class="icon-btn-icon">💾</text></view>
+      <view class="vn-icon-btn" bindtap="onOpenStatus" catchtap="onOpenStatus"><text class="icon-btn-icon">💛</text></view>
+    </view>
+  </view>
+
+  <!-- ====== 立绘区 — 仅人物对话时显示 ====== -->
+  <view class="vn-sprite-area" wx:if="{{currentLine && currentLine.speaker && !showChoices && !isEnded && !showBacklog && !showSaveMenu}}">
+    <image
+      class="vn-sprite-main {{spriteSwitching ? 'sprite-fading' : ''}}"
+      src="{{rightSprite || sprites[0]}}"
+      mode="heightFix"
+    />
+    <view class="vn-sprite-name-tag" style="background:{{currentLine.color || '#8899aa'}}">
+      <text class="vn-sprite-name-text">{{currentLine.speaker}}</text>
+    </view>
+  </view>
+
+  <!-- ====== 对话框 — 屏幕下 2/5 ====== -->
+  <view class="vn-dialogue-box {{currentLine.type === 'narrative' ? 'vn-narration-mode' : ''}}" wx:if="{{!showChoices && !isEnded && !showBacklog && !showSaveMenu}}">
+    <view class="vn-speaker-tag" wx:if="{{currentLine.speaker}}" style="background:{{currentLine.color || '#8899aa'}}">
+      <text class="vn-speaker-text">{{currentLine.speaker}}</text>
+    </view>
+    <scroll-view class="vn-text-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+      <text class="vn-text {{currentLine.type === 'narrative' ? 'vn-narrative' : 'vn-dialogue'}}">{{currentLine.text}}</text>
+    </scroll-view>
+    <view class="vn-continue-hint">
+      <text class="vn-hint-arrow">▼</text>
+    </view>
+  </view>
+
+  <!-- 选择面板 -->
+  <view class="vn-choice-overlay" wx:if="{{showChoices && !isEnded}}">
+    <view class="vn-choice-inner">
+      <text class="vn-choice-title">做出选择</text>
+      <view class="vn-choice-btn" wx:for="{{choices}}" wx:key="id" wx:for-index="ci" style="animation-delay:{{ci * 0.12}}s" data-id="{{item.id}}" data-text="{{item.text}}" bindtap="onChoice">
+        <text class="vn-choice-text">{{item.text}}</text>
+        <text class="vn-choice-hint" wx:if="{{item.affection_hint}}">{{item.affection_hint}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 结局 -->
+  <view class="vn-ending-overlay" wx:if="{{isEnded}}">
+    <view class="vn-ending-card">
+      <text class="vn-ending-type">{{endingLabel}}</text>
+      <scroll-view class="vn-ending-text" scroll-y><text>{{endingNarrative}}</text></scroll-view>
+      <view class="vn-ending-heroines">
+        <view class="vn-ending-h-item" wx:for="{{heroines}}" wx:key="id" wx:for-index="hi">
+          <image class="vn-ending-h-sprite" src="{{sprites[hi]}}" mode="aspectFit" />
+          <view class="vn-ending-h-info">
+            <text class="vn-ending-h-name">{{item.name}}</text>
+            <view class="vn-ending-h-bar-wrap"><view class="vn-ending-h-bar-fill" style="width:{{item.affection}}%;background:{{colors[hi]}}"></view></view>
+            <text class="vn-ending-h-status" style="color:{{colors[hi]}}">{{item.milestone}}</text>
+          </view>
+        </view>
+      </view>
+      <button class="vn-new-game-btn" bindtap="onNewGame">开始新故事</button>
+      <button class="vn-share-btn" open-type="share">分享结局</button>
+    </view>
+  </view>
+
+  <!-- Backlog -->
+  <view class="vn-backlog-overlay" wx:if="{{showBacklog}}">
+    <view class="vn-backlog-header"><text class="backlog-title">📜 剧情日志</text><view class="backlog-close" bindtap="onCloseBacklog" catchtap="onCloseBacklog"><text>✕</text></view></view>
+    <scroll-view class="vn-backlog-list" scroll-y enhanced show-scrollbar="{{false}}">
+      <view class="backlog-spacer"></view>
+      <block wx:for="{{storyLog}}" wx:key="index"><view class="backlog-item {{item.type}}"><text class="backlog-speaker" wx:if="{{item.speaker}}">{{item.speaker}}</text><text class="backlog-text">{{item.text}}</text></view></block>
+      <view class="backlog-end" wx:if="{{storyLog.length===0}}"><text>暂无日志</text></view>
+      <view class="backlog-spacer"></view>
+    </scroll-view>
+  </view>
+
+  <!-- 存档 -->
+  <view class="vn-save-overlay" wx:if="{{showSaveMenu}}">
+    <view class="vn-save-header"><text class="save-title">💾 保存进度</text><view class="save-close" bindtap="onCloseSaveMenu" catchtap="onCloseSaveMenu"><text>✕</text></view></view>
+    <view class="vn-save-slots"><view class="save-slot" wx:for="{{3}}" wx:key="*this" wx:for-index="si" data-slot="{{si}}" bindtap="onSaveGame"><text class="save-slot-num">存档 {{si+1}}</text><text class="save-slot-hint">点击保存</text></view></view>
+  </view>
+</view>

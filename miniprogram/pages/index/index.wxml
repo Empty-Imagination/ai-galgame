@@ -1,0 +1,108 @@
+<!-- 首页 - 主菜单 -->
+<view class="index-container">
+  <!-- 星空背景 -->
+  <view class="stars-bg">
+    <view class="star" wx:for="{{stars}}" wx:key="index"
+      style="left:{{item.x}}%;top:{{item.y}}%;animation-delay:{{item.delay}}s;opacity:{{item.opacity}}"></view>
+  </view>
+
+  <!-- ====== 主菜单 ====== -->
+  <view class="menu-section" wx:if="{{screen === 'menu'}}">
+    <view class="logo-area">
+      <text class="logo-icon">💫</text>
+      <text class="logo-title">星海恋曲</text>
+      <text class="logo-subtitle">每一次选择，都是独一无二的故事</text>
+    </view>
+    <view class="menu-btns">
+      <button class="menu-btn primary" bindtap="onChooseStory">✨ 开始游戏</button>
+      <button class="menu-btn" bindtap="onContinue">📂 继续游戏</button>
+      <button class="menu-btn" bindtap="onArchive">📖 故事档案</button>
+    </view>
+    <view class="menu-settings" bindtap="onOpenSettings">
+      <text class="settings-icon">⚙️</text>
+      <text class="settings-label">服务器设置</text>
+    </view>
+    <text class="menu-footer">Powered by DeepSeek AI v0.2.0</text>
+  </view>
+
+  <!-- ====== 故事选择 ====== -->
+  <view class="story-section" wx:if="{{screen === 'story'}}">
+    <text class="section-title">选择你的故事</text>
+    <text class="section-sub">AI 已为你准备好四种类型的剧本</text>
+    <scroll-view class="story-grid" scroll-y>
+      <view class="story-card" wx:for="{{stories}}" wx:key="id" data-id="{{item.id}}" data-label="{{item.label}}" bindtap="onSelectStory">
+        <text class="story-card-label">{{item.label}}</text>
+        <text class="story-card-title">{{item.title}}</text>
+        <text class="story-card-desc">{{item.setting}}</text>
+      </view>
+    </scroll-view>
+    <button class="back-btn" bindtap="onBackToMenu">返回主菜单</button>
+  </view>
+
+  <!-- ====== 名字输入 ====== -->
+  <view class="name-section" wx:if="{{screen === 'name'}}">
+    <text class="name-icon">📝</text>
+    <text class="name-title">为你的主角命名</text>
+    <text class="name-sub">即将进入故事世界</text>
+    <input class="name-input" value="{{playerName}}" placeholder="输入你的名字..." maxlength="12" bindinput="onNameInput" focus="{{nameFocus}}" />
+    <view class="name-presets">
+      <text class="name-preset" wx:for="{{['晓','悠','凛','阳','朔','瞬']}}" wx:key="*this" bindtap="onSetName" data-name="{{item}}">{{item}}</text>
+    </view>
+    <button class="start-btn" bindtap="onStartGame">✨ 开始冒险</button>
+    <button class="back-btn" bindtap="onBackToStory">返回选择故事</button>
+  </view>
+
+  <!-- ====== 存档列表 ====== -->
+  <view class="saves-section" wx:if="{{screen === 'saves'}}">
+    <text class="section-title">📂 读取存档</text>
+    <text class="section-sub">选择一个存档继续你的故事</text>
+    <scroll-view class="saves-list" scroll-y>
+      <!-- 自动存档 -->
+      <view class="save-card auto-save" wx:if="{{autoSave}}" bindtap="onLoadAutoSave">
+        <text class="save-card-label">🟢 自动存档</text>
+        <text class="save-card-title">{{autoSave.storyTitle || '进行中的游戏'}}</text>
+        <text class="save-card-desc">角色：{{autoSave.playerName || '玩家'}}</text>
+      </view>
+      <!-- 手动存档槽位 -->
+      <view
+        class="save-card"
+        wx:for="{{saveSlots}}"
+        wx:key="slot"
+        wx:for-item="save"
+        data-session-id="{{save.sessionId}}"
+        data-player-name="{{save.playerName}}"
+        bindtap="onLoadSave"
+      >
+        <text class="save-card-label">💾 存档 {{save.slot + 1}}</text>
+        <text class="save-card-title">{{save.storyTitle}}</text>
+        <text class="save-card-desc">第{{save.chapter}}章 · {{save.playerName}} · {{save.summary}}</text>
+      </view>
+      <!-- 无存档 -->
+      <view class="save-empty" wx:if="{{!autoSave && saveSlots.length === 0}}">
+        <text>暂无存档记录</text>
+      </view>
+    </scroll-view>
+    <button class="back-btn" bindtap="onBackToMenu">返回主菜单</button>
+  </view>
+
+  <!-- ====== API 配置弹窗 ====== -->
+  <view class="settings-overlay" wx:if="{{showSettings}}" catchtap="onCloseSettings">
+    <view class="settings-card" catchtap="">
+      <text class="settings-title">🔧 服务器设置</text>
+      <text class="settings-desc">真机调试时，请填入电脑的局域网IP</text>
+      <view class="settings-row">
+        <text class="settings-protocol">http://</text>
+        <input class="settings-input" value="{{apiHost}}" placeholder="例如 192.168.1.100:8000" bindinput="onApiHostInput" />
+      </view>
+      <view class="settings-current">当前：{{currentApi}}</view>
+      <view class="settings-presets">
+        <text class="settings-preset" bindtap="onPresetApi" data-host="localhost:8000">模拟器</text>
+        <text class="settings-preset" bindtap="onPresetApi" data-host="192.168.1.100:8000">常见IP</text>
+      </view>
+      <view class="settings-btns">
+        <button class="settings-save-btn" bindtap="onSaveSettings">✅ 保存并测试</button>
+        <button class="settings-close-btn" bindtap="onCloseSettings">取消</button>
+      </view>
+    </view>
+  </view>
+</view>

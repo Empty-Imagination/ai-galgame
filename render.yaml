@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: ai-galgame
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    envVars:
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: DEBUG
+        value: "false"
+      - key: PORT
+        value: "8000"

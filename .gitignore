@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Runtime data
+backend/saved_sessions/*.json
+!backend/saved_sessions/.gitkeep
+
+# WeChat DevTools local settings
+project.private.config.json
+miniprogram/project.private.config.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
